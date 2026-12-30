@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+@theme {
+  --color-emerald-primary: #0F5132;
+  --color-emerald-deep: #093520;
+  --color-emerald-rich: #0C4229;
+  --color-emerald-soft: #EAF2ED;
+  --color-champagne: #C5A059;
+  --color-champagne-light: #DFC386;
+  --color-champagne-dark: #9B7936;
+  --color-champagne-soft: #FBF6EA;
+  --color-canvas: #F5F6F4;
+  --color-surface: #FFFFFF;
+  --color-ink: #111C17;
+  --color-ink-soft: #3D4D45;
+  --color-ink-muted: #6C7C74;
+  --color-line: #E6EAE7;
+
+  --font-display: "Cairo", "Tajawal", sans-serif;
+  --font-body: "Tajawal", "Cairo", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-body);
+    direction: rtl;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button, a, select, input, textarea {
+    outline-color: #0F5132;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Luxury soft elevation utilities */
+.card-elevated {
+  background: #FFFFFF;
+  box-shadow:
+    0 1px 2px rgba(10, 38, 25, 0.04),
+    0 10px 28px -10px rgba(10, 38, 25, 0.09);
+}
+
+.card-hero-shadow {
+  box-shadow:
+    0 2px 6px rgba(10, 38, 25, 0.06),
+    0 22px 44px -18px rgba(10, 38, 25, 0.22);
+}
+
+/* Subtle Islamic tile dot grid for chat canvas */
+.chat-canvas-pattern {
+  background-color: #F2F4F2;
+  background-image: radial-gradient(rgba(15, 81, 50, 0.055) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Minimal scrollbar inside the mobile frame */
+.phone-scroll::-webkit-scrollbar {
+  width: 0px;
+  height: 0px;
+}
+
+.phone-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Smooth spring-like compositor animations */
+@keyframes sheetSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fadeInSoft {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-sheet-up {
+  animation: sheetSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-card-enter {
+  animation: cardEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fade-in {
+  animation: fadeInSoft 0.2s ease-out forwards;
+}
+
+.animate-pop-in {
+  animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sheet-up,
+  .animate-card-enter,
+  .animate-fade-in,
+  .animate-pop-in {
+    animation: none;
+  }
+}
