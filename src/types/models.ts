@@ -1,53 +1,51 @@
 /**
- * Mithaq Domain Models
+ * Mawadda (مَوَدَّة) Domain Models
  * Clean TypeScript interfaces designed to map 1:1 to Supabase PostgreSQL tables
- * and future Flutter Dart freezed/json_serializable models.
+ * and Flutter Dart models (freezed / json_serializable).
  */
 
+export type Locale = 'ar' | 'en';
+export type ThemeMode = 'light' | 'dark';
 export type Gender = 'male' | 'female';
-
 export type MaritalStatus = 'single' | 'divorced' | 'widowed';
-
 export type EducationLevel = 'high_school' | 'diploma' | 'bachelor' | 'master' | 'phd';
-
 export type AccountStatus = 'verified' | 'pending' | 'rejected' | 'banned';
-
 export type UserRole = 'user' | 'admin';
+export type MainTab = 'discover' | 'activity' | 'chats' | 'notifications' | 'profile';
+export type ActivitySegment = 'liked_me' | 'matches' | 'favorites' | 'visits';
 
-export type MainTab = 'discover' | 'requests' | 'chats' | 'profile';
-
-export type RequestStatus = 'pending' | 'accepted' | 'rejected' | 'cancelled';
+export interface ProfilePrompt {
+  id: string;
+  questionAr: string;
+  questionEn: string;
+  answerAr: string;
+  answerEn: string;
+}
 
 export interface UserProfile {
   id: string;
-  fullName: string;
+  fullNameAr: string;
+  fullNameEn: string;
   displayInitials: string;
   age: number;
   gender: Gender;
-  city: string;
-  profession: string;
+  cityAr: string;
+  cityEn: string;
+  professionAr: string;
+  professionEn: string;
   maritalStatus: MaritalStatus;
   education: EducationLevel;
-  bio: string;
-  familyValues: string;
-  marriageTimeline: string;
-  commitmentNote: string;
+  bioAr: string;
+  bioEn: string;
+  marriageTimelineAr: string;
+  marriageTimelineEn: string;
   heightCm?: number;
   avatarUrl?: string;
   avatarTone: string;
   photoBlurred: boolean;
   accountStatus: AccountStatus;
   joinedAt: string;
-  guardianContactReady?: boolean;
-}
-
-export interface ConnectionRequest {
-  id: string;
-  senderId: string;
-  receiverId: string;
-  introMessage: string;
-  status: RequestStatus;
-  createdAt: string;
+  prompts: ProfilePrompt[];
 }
 
 export interface ChatMessage {
@@ -56,6 +54,7 @@ export interface ChatMessage {
   senderId: string;
   text: string;
   timestamp: string;
+  isRead?: boolean;
   isSystem?: boolean;
 }
 
@@ -68,6 +67,33 @@ export interface ChatMatch {
   lastMessageAt: string;
   unreadCount: number;
   isBlocked?: boolean;
+}
+
+export interface ProfileVisit {
+  id: string;
+  visitorId: string;
+  visitedId: string;
+  visitedAtAr: string;
+  visitedAtEn: string;
+}
+
+export type NotificationType = 'match' | 'like' | 'message' | 'visit' | 'system';
+
+export interface AppNotification {
+  id: string;
+  dedupeKey: string;
+  type: NotificationType;
+  titleAr: string;
+  titleEn: string;
+  bodyAr: string;
+  bodyEn: string;
+  timeAr: string;
+  timeEn: string;
+  isRead: boolean;
+  targetTab: MainTab;
+  targetActivitySegment?: ActivitySegment;
+  targetMatchId?: string;
+  actorId?: string;
 }
 
 export interface ModerationReport {
@@ -85,11 +111,19 @@ export interface ModerationReport {
 }
 
 export interface FilterCriteria {
+  query: string;
   minAge: number;
   maxAge: number;
   city: string;
   maritalStatus: 'all' | MaritalStatus;
   education: 'all' | EducationLevel;
+  verifiedOnly: boolean;
+}
+
+export interface PrivacySettings {
+  soundEnabled: boolean;
+  readReceipts: boolean;
+  showOnlineStatus: boolean;
 }
 
 export interface ToastNotice {

@@ -6,14 +6,16 @@ import {
   Ban,
   Check,
   ArrowRight,
+  ArrowLeft,
   Code2,
-  Eye,
 } from 'lucide-react';
-import { EDUCATION_LABELS, getMaritalLabel } from '../data/mockData';
-import { ModerationReport, UserProfile } from '../types/models';
+import { getMaritalLabel } from '../data/mockData';
+import { getCopy } from '../i18n/translations';
+import { Locale, ModerationReport, UserProfile } from '../types/models';
 import { AvatarView } from './AvatarView';
 
 interface AdminDashboardProps {
+  locale: Locale;
   profiles: UserProfile[];
   activeMatchesCount: number;
   reports: ModerationReport[];
@@ -25,22 +27,16 @@ interface AdminDashboardProps {
   onOpenExportModal: () => void;
 }
 
-/** Tiny clean inline sparkline for executive KPI feel */
-function MiniSparkline({ color = '#C5A059', path }: { color?: string; path: string }) {
+function MiniSparkline({ color, path }: { color: string; path: string }) {
   return (
-    <svg width="52" height="22" viewBox="0 0 52 22" fill="none" aria-hidden="true">
-      <path
-        d={path}
-        stroke={color}
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+    <svg width="48" height="20" viewBox="0 0 48 20" fill="none" aria-hidden="true">
+      <path d={path} stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 
 export function AdminDashboard({
+  locale,
   profiles,
   activeMatchesCount,
   reports,
@@ -51,39 +47,36 @@ export function AdminDashboard({
   onSwitchToUser,
   onOpenExportModal,
 }: AdminDashboardProps) {
+  const t = getCopy(locale);
   const [section, setSection] = useState<'verifications' | 'reports'>('verifications');
-  const [inspectedUser, setInspectedUser] = useState<UserProfile | null>(null);
+  const BackIcon = locale === 'ar' ? ArrowRight : ArrowLeft;
 
   const pendingUsers = useMemo(
     () => profiles.filter((p) => p.accountStatus === 'pending'),
     [profiles]
   );
-
   const openReports = useMemo(() => reports.filter((r) => r.status === 'open'), [reports]);
   const resolvedReports = useMemo(() => reports.filter((r) => r.status !== 'open'), [reports]);
-
   const totalUsersCount = useMemo(
     () => profiles.filter((p) => p.accountStatus !== 'rejected').length,
     [profiles]
   );
 
-  const bannedCount = useMemo(
-    () => profiles.filter((p) => p.accountStatus === 'banned').length,
-    [profiles]
-  );
+  const nameOf = (p: UserProfile) => (locale === 'ar' ? p.fullNameAr : p.fullNameEn);
+  const cityOf = (p: UserProfile) => (locale === 'ar' ? p.cityAr : p.cityEn);
+  const profOf = (p: UserProfile) => (locale === 'ar' ? p.professionAr : p.professionEn);
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-[#F5F6F4]">
-      {/* Executive Obsidian-Emerald Header */}
+    <div className="flex-1 flex flex-col min-h-0 bg-[#F5F6F3] dark:bg-[#0E1713]">
       <header className="shrink-0 bg-gradient-to-br from-[#0F5132] via-[#0B3F27] to-[#072919] text-white px-4 pt-3 pb-4 space-y-4 z-20">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-white/12 flex items-center justify-center shrink-0 text-[#E6CE97]">
-              <ShieldCheck className="w-5 h-5" aria-hidden="true" />
+            <div className="w-10 h-10 rounded-2xl bg-white/12 flex items-center justify-center shrink-0 text-[#E2C68A]">
+              <ShieldCheck className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h1 className="text-[17px] font-extrabold leading-tight truncate">إدارة الجمعية</h1>
-              <p className="text-[11px] text-white/75 truncate">الإشراف وتوثيق العضويات</p>
+              <h1 className="text-[16px] font-extrabold leading-tight truncate">{t.adminTitle}</h1>
+              <p className="text-[11px] text-white/75 truncate">{t.adminSub}</p>
             </div>
           </div>
 
@@ -91,351 +84,200 @@ export function AdminDashboard({
             <button
               type="button"
               onClick={onOpenExportModal}
-              aria-label="تصدير المخطط البرمجي"
-              className="w-9 h-9 rounded-full bg-white/12 hover:bg-white/20 text-[#E6CE97] flex items-center justify-center cursor-pointer"
+              aria-label="Export SQL"
+              className="w-9 h-9 rounded-full bg-white/12 hover:bg-white/20 text-[#E2C68A] flex items-center justify-center cursor-pointer"
             >
-              <Code2 className="w-4 h-4" aria-hidden="true" />
+              <Code2 className="w-4 h-4" />
             </button>
             <button
               type="button"
               onClick={onSwitchToUser}
-              className="min-h-[36px] px-3 rounded-full bg-[#C5A059] hover:bg-[#D1AC66] text-[#082416] text-[11px] font-extrabold flex items-center gap-1 cursor-pointer whitespace-nowrap"
+              className="min-h-[36px] px-3 rounded-full bg-[#C6A15B] text-[#082416] text-[11px] font-extrabold flex items-center gap-1 cursor-pointer whitespace-nowrap"
             >
-              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>التطبيق</span>
+              <BackIcon className="w-3.5 h-3.5" />
+              <span>{t.brandName}</span>
             </button>
           </div>
         </div>
 
-        {/* Clean 2x2 KPI Cards with Subtle Sparklines */}
         <div className="grid grid-cols-2 gap-2.5">
-          <div className="bg-white/[0.1] backdrop-blur-md rounded-2xl p-3.5 space-y-1">
-            <p className="text-[11px] text-white/75">إجمالي المستخدمين</p>
+          <div className="bg-white/10 backdrop-blur-md rounded-2xl p-3 space-y-1">
+            <p className="text-[10.5px] text-white/75">{t.totalUsers}</p>
             <div className="flex items-end justify-between">
-              <span className="text-[26px] font-extrabold leading-none tabular-nums">
+              <span className="text-2xl font-extrabold tabular-nums leading-none">
                 {totalUsersCount}
               </span>
-              <MiniSparkline color="#86D9AF" path="M2 18 L12 14 L22 15 L34 9 L50 5" />
+              <MiniSparkline color="#86D9AF" path="M2 16 L12 12 L24 14 L36 7 L46 4" />
             </div>
           </div>
-
-          <div className="bg-white/[0.1] backdrop-blur-md rounded-2xl p-3.5 space-y-1">
-            <p className="text-[11px] text-[#EED59F]">بانتظار التوثيق</p>
+          <div className="bg-white/10 backdrop-blur-md rounded-2xl p-3 space-y-1">
+            <p className="text-[10.5px] text-[#EED59F]">{t.pendingApproval}</p>
             <div className="flex items-end justify-between">
-              <span className="text-[26px] font-extrabold leading-none tabular-nums text-[#F4E0AE]">
+              <span className="text-2xl font-extrabold tabular-nums leading-none text-[#F4E0AE]">
                 {pendingUsers.length}
               </span>
-              <MiniSparkline color="#EED59F" path="M2 12 L14 10 L24 14 L38 8 L50 11" />
+              <MiniSparkline color="#EED59F" path="M2 11 L14 9 L26 13 L38 7 L46 10" />
             </div>
           </div>
-
-          <div className="bg-white/[0.1] backdrop-blur-md rounded-2xl p-3.5 space-y-1">
-            <p className="text-[11px] text-white/75">التوافقات النشطة</p>
+          <div className="bg-white/10 backdrop-blur-md rounded-2xl p-3 space-y-1">
+            <p className="text-[10.5px] text-white/75">{t.activeMatchesStat}</p>
             <div className="flex items-end justify-between">
-              <span className="text-[26px] font-extrabold leading-none tabular-nums">
+              <span className="text-2xl font-extrabold tabular-nums leading-none">
                 {activeMatchesCount}
               </span>
-              <MiniSparkline color="#9FE2C0" path="M2 19 L15 16 L28 11 L40 12 L50 6" />
+              <MiniSparkline color="#9FE2C0" path="M2 17 L14 14 L26 10 L38 11 L46 5" />
             </div>
           </div>
-
-          <div className="bg-white/[0.1] backdrop-blur-md rounded-2xl p-3.5 space-y-1">
-            <p className="text-[11px] text-[#F5CFCF]">البلاغات المفتوحة</p>
+          <div className="bg-white/10 backdrop-blur-md rounded-2xl p-3 space-y-1">
+            <p className="text-[10.5px] text-[#F5CFCF]">{t.openReports}</p>
             <div className="flex items-end justify-between">
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-[26px] font-extrabold leading-none tabular-nums">
-                  {openReports.length}
-                </span>
-                {bannedCount > 0 && (
-                  <span className="text-[10px] text-white/70 tabular-nums">
-                    ({bannedCount} محظور)
-                  </span>
-                )}
-              </div>
-              <MiniSparkline color="#F2A4A4" path="M2 15 L14 17 L28 9 L38 14 L50 12" />
+              <span className="text-2xl font-extrabold tabular-nums leading-none">
+                {openReports.length}
+              </span>
+              <MiniSparkline color="#F2A4A4" path="M2 13 L14 15 L26 8 L38 12 L46 10" />
             </div>
           </div>
         </div>
       </header>
 
-      {/* Segmented Queue Switcher */}
       <div className="shrink-0 px-4 pt-3 pb-1">
-        <div className="grid grid-cols-2 gap-1 p-1 bg-[#E8ECE9] rounded-2xl">
+        <div className="grid grid-cols-2 gap-1 p-1 bg-[#E5EAE6] dark:bg-[#1C2D25] rounded-2xl">
           <button
             type="button"
             onClick={() => setSection('verifications')}
-            className={`min-h-[40px] rounded-[13px] text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+            className={`min-h-[40px] rounded-[13px] text-xs font-bold cursor-pointer ${
               section === 'verifications'
-                ? 'bg-white text-[#111C17] shadow-xs'
-                : 'text-[#5C6D64]'
+                ? 'bg-white dark:bg-[#15221C] text-[#111C17] dark:text-[#EEF3F0] shadow-xs'
+                : 'text-[#5C6D64] dark:text-[#8FA499]'
             }`}
           >
-            طابور التوثيق <span className="tabular-nums">({pendingUsers.length})</span>
+            {t.verificationsTab} ({pendingUsers.length})
           </button>
           <button
             type="button"
             onClick={() => setSection('reports')}
-            className={`min-h-[40px] rounded-[13px] text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+            className={`min-h-[40px] rounded-[13px] text-xs font-bold cursor-pointer ${
               section === 'reports'
-                ? 'bg-white text-[#9A2E2E] shadow-xs'
-                : 'text-[#5C6D64]'
+                ? 'bg-white dark:bg-[#15221C] text-[#9A2E2E] dark:text-[#F5A3A3] shadow-xs'
+                : 'text-[#5C6D64] dark:text-[#8FA499]'
             }`}
           >
-            البلاغات <span className="tabular-nums">({openReports.length})</span>
+            {t.reportsTab} ({openReports.length})
           </button>
         </div>
       </div>
 
-      {/* Scrollable Admin Feed */}
       <div className="flex-1 overflow-y-auto phone-scroll px-4 pt-3 pb-10 space-y-3.5">
         {section === 'verifications' ? (
           pendingUsers.length === 0 ? (
-            <div className="card-elevated rounded-[28px] p-10 text-center space-y-2 mt-2">
-              <UserCheck className="w-8 h-8 text-[#0F5132] mx-auto" aria-hidden="true" />
-              <p className="text-sm font-extrabold text-[#111C17]">جميع الطلبات موثّقة</p>
-              <p className="text-xs text-[#6C7C74] leading-6">
-                لا توجد حسابات جديدة بانتظار المراجعة الآن.
+            <div className="card-elevated rounded-[28px] p-10 text-center space-y-2">
+              <UserCheck className="w-8 h-8 text-[#0F5132] dark:text-[#8EE0B5] mx-auto" />
+              <p className="text-sm font-extrabold text-[#111C17] dark:text-[#EEF3F0]">
+                {locale === 'ar' ? 'تمت مراجعة جميع الطلبات' : 'All requests reviewed'}
               </p>
             </div>
           ) : (
             pendingUsers.map((user) => (
-              <article
-                key={user.id}
-                className="bg-white rounded-[26px] p-4 card-elevated space-y-3.5 animate-card-enter"
-              >
+              <article key={user.id} className="card-elevated rounded-[26px] p-4 space-y-3">
                 <div className="flex items-center gap-3">
-                  <AvatarView
-                    initials={user.displayInitials}
-                    name={user.fullName}
-                    tone={user.avatarTone}
-                    size="md"
-                  />
-                  <div className="flex-1 min-w-0 space-y-0.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <h2 className="text-[14.5px] font-extrabold text-[#111C17] truncate">
-                        {user.fullName}
-                      </h2>
-                      <span className="text-[11px] font-bold text-[#9B7936] shrink-0">
-                        قيد المراجعة
-                      </span>
-                    </div>
-                    <p className="text-xs text-[#3D4D45] truncate">{user.profession}</p>
-                    <p className="text-[11px] text-[#6C7C74]">
-                      <span className="tabular-nums">{user.age} سنة</span> · {user.city} ·{' '}
-                      {getMaritalLabel(user.maritalStatus, user.gender)}
+                  <AvatarView initials={user.displayInitials} name={nameOf(user)} tone={user.avatarTone} size="md" />
+                  <div className="flex-1 min-w-0">
+                    <h2 className="text-sm font-extrabold text-[#111C17] dark:text-[#EEF3F0] truncate">
+                      {nameOf(user)}
+                    </h2>
+                    <p className="text-xs text-[#4D5E55] dark:text-[#B9C8BF] truncate">
+                      {profOf(user)}
+                    </p>
+                    <p className="text-[11px] text-[#708078] dark:text-[#8FA499]">
+                      {user.age} · {cityOf(user)} · {getMaritalLabel(user.maritalStatus, user.gender, locale)}
                     </p>
                   </div>
                 </div>
-
-                <p className="text-xs leading-6 text-[#4A5B52] line-clamp-2">{user.bio}</p>
-
-                <button
-                  type="button"
-                  onClick={() => setInspectedUser(user)}
-                  className="text-[11.5px] font-bold text-[#0F5132] flex items-center gap-1.5 hover:underline cursor-pointer"
-                >
-                  <Eye className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>فحص كامل الملف والتفاصيل</span>
-                </button>
-
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => onRejectUser(user.id)}
-                    className="w-11 h-11 rounded-2xl bg-[#F3F5F3] hover:bg-[#EAECEB] text-[#5C6D64] flex items-center justify-center shrink-0 cursor-pointer"
-                    aria-label="رفض"
+                    aria-label={t.reject}
+                    className="w-11 h-11 rounded-2xl bg-[#F0F3F0] dark:bg-[#1C2D25] text-[#5C6D64] dark:text-[#9CB0A5] flex items-center justify-center shrink-0 cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
                   <button
                     type="button"
                     onClick={() => onApproveUser(user.id)}
-                    className="flex-1 min-h-[44px] px-4 rounded-2xl bg-[#0F5132] hover:bg-[#0A3B24] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-[0_8px_18px_-8px_rgba(15,81,50,0.5)] cursor-pointer"
+                    className="flex-1 min-h-[44px] rounded-2xl bg-[#0F5132] dark:bg-[#C6A15B] text-white dark:text-[#082416] text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    <Check className="w-4 h-4" strokeWidth={2.5} aria-hidden="true" />
-                    <span>توثيق وتفعيل</span>
+                    <Check className="w-4 h-4" />
+                    <span>{t.approveVerify}</span>
                   </button>
                 </div>
               </article>
             ))
           )
         ) : (
-          <div className="space-y-3.5">
+          <div className="space-y-3">
             {openReports.length === 0 ? (
-              <div className="card-elevated rounded-[28px] p-10 text-center space-y-2 mt-2">
-                <ShieldCheck className="w-8 h-8 text-[#0F5132] mx-auto" aria-hidden="true" />
-                <p className="text-sm font-extrabold text-[#111C17]">لا توجد بلاغات مفتوحة</p>
-                <p className="text-xs text-[#6C7C74] leading-6">
-                  أي بلاغ يرسله المستخدم من المحادثة سيظهر هنا فوراً للمراجعة.
+              <div className="card-elevated rounded-[28px] p-10 text-center space-y-2">
+                <ShieldCheck className="w-8 h-8 text-[#0F5132] dark:text-[#8EE0B5] mx-auto" />
+                <p className="text-sm font-extrabold text-[#111C17] dark:text-[#EEF3F0]">
+                  {locale === 'ar' ? 'سجل البلاغات نظيف' : 'No open reports'}
                 </p>
               </div>
             ) : (
               openReports.map((report) => (
-                <article
-                  key={report.id}
-                  className="bg-white rounded-[26px] p-4 card-elevated space-y-3 animate-card-enter"
-                >
+                <article key={report.id} className="card-elevated rounded-[26px] p-4 space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h2 className="text-[15px] font-extrabold text-[#111C17]">
+                      <h2 className="text-sm font-extrabold text-[#111C17] dark:text-[#EEF3F0]">
                         {report.reportedUserName}
                       </h2>
-                      <p className="text-[11px] text-[#6C7C74]">
+                      <p className="text-[11px] text-[#708078] dark:text-[#8FA499]">
                         {report.reportedUserProfession} · {report.reportedUserCity}
                       </p>
                     </div>
-                    <span className="text-[11px] font-bold text-[#9A2E2E] shrink-0">
+                    <span className="text-[10.5px] font-bold text-[#9A2E2E] dark:text-[#F5A3A3]">
                       {report.createdAt}
                     </span>
                   </div>
-
-                  <div className="text-xs space-y-1.5">
-                    <p className="text-[#9A2E2E] font-bold">{report.reason}</p>
-                    <p className="text-[#3D4D45] bg-[#FAF4F4] rounded-2xl p-3 leading-5">
-                      {report.messageSnippet}
-                    </p>
-                    <p className="text-[11px] text-[#6C7C74]">
-                      المُبلّغ: {report.reporterName}
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2.5">
+                  <p className="text-xs font-bold text-[#9A2E2E] dark:text-[#F5A3A3]">{report.reason}</p>
+                  <p className="text-xs text-[#3D4D45] dark:text-[#B9C8BF] bg-[#FAF4F4] dark:bg-[#2A1A1A] rounded-2xl p-3">
+                    {report.messageSnippet}
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
                       onClick={() => onBanUser(report.id, report.reportedUserId)}
-                      className="min-h-[44px] px-3 rounded-2xl bg-[#9A2E2E] hover:bg-[#822525] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="min-h-[42px] rounded-2xl bg-[#9A2E2E] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"
                     >
-                      <Ban className="w-4 h-4" aria-hidden="true" />
-                      <span>حظر نهائي</span>
+                      <Ban className="w-4 h-4" />
+                      <span>{t.banUser}</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => onDismissReport(report.id)}
-                      className="min-h-[44px] px-3 rounded-2xl bg-[#F3F5F3] hover:bg-[#E7ECE9] text-[#4A5B52] text-xs font-bold cursor-pointer"
+                      className="min-h-[42px] rounded-2xl bg-[#F0F3F0] dark:bg-[#1C2D25] text-[#4D5E55] dark:text-[#B9C8BF] text-xs font-bold cursor-pointer"
                     >
-                      تجاهل وإغلاق
+                      {t.dismissReport}
                     </button>
                   </div>
                 </article>
               ))
             )}
 
-            {resolvedReports.length > 0 && (
-              <div className="pt-2 space-y-2">
-                <p className="text-[11px] font-bold text-[#6C7C74] px-1">
-                  بلاغات تمت معالجتها ({resolvedReports.length})
-                </p>
-                {resolvedReports.map((rep) => (
-                  <div
-                    key={rep.id}
-                    className="bg-white rounded-2xl px-4 py-3 flex items-center justify-between text-xs card-elevated"
-                  >
-                    <span className="font-bold text-[#111C17] truncate">
-                      {rep.reportedUserName}
-                    </span>
-                    <span
-                      className={`font-bold shrink-0 ${
-                        rep.status === 'banned' ? 'text-[#9A2E2E]' : 'text-[#0F5132]'
-                      }`}
-                    >
-                      {rep.status === 'banned' ? 'تم الحظر النهائي' : 'مغلق'}
-                    </span>
-                  </div>
-                ))}
+            {resolvedReports.map((rep) => (
+              <div
+                key={rep.id}
+                className="card-elevated rounded-2xl px-4 py-3 flex items-center justify-between text-xs"
+              >
+                <span className="font-bold text-[#111C17] dark:text-[#EEF3F0]">{rep.reportedUserName}</span>
+                <span className={rep.status === 'banned' ? 'text-[#9A2E2E] font-bold' : 'text-[#0F5132] font-bold'}>
+                  {rep.status === 'banned' ? (locale === 'ar' ? 'محظور' : 'Banned') : (locale === 'ar' ? 'مغلق' : 'Dismissed')}
+                </span>
               </div>
-            )}
+            ))}
           </div>
         )}
       </div>
-
-      {/* Inspect Pending User Bottom Sheet */}
-      {inspectedUser && (
-        <div className="absolute inset-0 z-50 flex flex-col justify-end bg-[#071D13]/50 backdrop-blur-[3px] animate-fade-in">
-          <button
-            type="button"
-            aria-label="إغلاق"
-            className="flex-1 w-full cursor-pointer"
-            onClick={() => setInspectedUser(null)}
-          />
-          <div className="bg-white rounded-t-[32px] px-5 pt-3 pb-7 space-y-4 animate-sheet-up max-h-[82%] overflow-y-auto phone-scroll shadow-2xl">
-            <div className="w-10 h-1 bg-[#D8DFDB] rounded-full mx-auto" />
-            <div className="flex items-center gap-3.5">
-              <AvatarView
-                initials={inspectedUser.displayInitials}
-                name={inspectedUser.fullName}
-                tone={inspectedUser.avatarTone}
-                size="lg"
-              />
-              <div className="flex-1 min-w-0">
-                <h3 className="text-base font-extrabold text-[#111C17] truncate">
-                  {inspectedUser.fullName}
-                </h3>
-                <p className="text-xs text-[#5C6D64]">
-                  {inspectedUser.profession} · {inspectedUser.city}
-                </p>
-                <p className="text-[11px] text-[#9B7936] mt-0.5 tabular-nums">
-                  تاريخ التسجيل: {inspectedUser.joinedAt}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setInspectedUser(null)}
-                className="w-8 h-8 rounded-full bg-[#F3F5F3] flex items-center justify-center text-[#5C6D64] cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="space-y-3 text-xs leading-6">
-              <div className="bg-[#F5F6F4] rounded-2xl p-3.5">
-                <span className="font-bold text-[#0F5132] block mb-0.5">النبذة الشخصية</span>
-                <p className="text-[#26352D]">{inspectedUser.bio}</p>
-              </div>
-              <div className="bg-[#F5F6F4] rounded-2xl p-3.5">
-                <span className="font-bold text-[#0F5132] block mb-0.5">الالتزام والجدية</span>
-                <p className="text-[#26352D]">{inspectedUser.commitmentNote}</p>
-              </div>
-              <div className="grid grid-cols-2 gap-3 bg-[#F8F6F1] rounded-2xl p-3.5">
-                <div>
-                  <span className="text-[#7A8A82] block">الحالة الاجتماعية</span>
-                  <span className="font-bold text-[#111C17]">
-                    {getMaritalLabel(inspectedUser.maritalStatus, inspectedUser.gender)}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-[#7A8A82] block">المؤهل</span>
-                  <span className="font-bold text-[#111C17]">
-                    {EDUCATION_LABELS[inspectedUser.education]}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                onClick={() => {
-                  onApproveUser(inspectedUser.id);
-                  setInspectedUser(null);
-                }}
-                className="min-h-[46px] rounded-2xl bg-[#0F5132] text-white text-xs font-extrabold cursor-pointer"
-              >
-                توثيق وتفعيل
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  onRejectUser(inspectedUser.id);
-                  setInspectedUser(null);
-                }}
-                className="min-h-[46px] rounded-2xl bg-[#F3F5F3] text-[#4A5B52] text-xs font-bold cursor-pointer"
-              >
-                رفض الطلب
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
